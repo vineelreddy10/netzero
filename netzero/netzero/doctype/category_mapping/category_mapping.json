@@ -1,0 +1,60 @@
+{
+ "name": "Category Mapping",
+ "module": "Netzero",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "template_sub_category",
+   "fieldtype": "Data",
+   "label": "Template Sub-Category",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "template_type",
+   "fieldtype": "Data",
+   "label": "Template Type",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "template_sub_type",
+   "fieldtype": "Data",
+   "label": "Template Sub-Type"
+  },
+  {
+   "fieldname": "template_uom",
+   "fieldtype": "Data",
+   "label": "Template UOM"
+  },
+  {
+   "fieldname": "emission_factor",
+   "fieldtype": "Link",
+   "label": "Emission Factor",
+   "options": "Emission Factor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active",
+   "default": 1
+  }
+ ],
+ "autoname": "hash",
+ "naming_rule": "Random",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "All",
+   "read": 1
+  }
+ ]
+}

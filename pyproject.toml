@@ -23,6 +23,9 @@ build-backend = "flit_core.buildapi"
 [deploy.dependencies.apt]
 packages = []
 
+[tool.pytest.ini_options]
+testpaths = ["netzero/tests"]
+
 [tool.ruff]
 line-length = 110
 target-version = "py314"

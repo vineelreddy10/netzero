@@ -1,0 +1,115 @@
+{
+ "name": "Emission Data Entry",
+ "module": "Netzero",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "fields": [
+  {
+   "fieldname": "sheet_name",
+   "fieldtype": "Data",
+   "label": "Sheet Name"
+  },
+  {
+   "fieldname": "scope",
+   "fieldtype": "Data",
+   "label": "Scope"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Data",
+   "label": "Category"
+  },
+  {
+   "fieldname": "sub_category",
+   "fieldtype": "Data",
+   "label": "Sub-Category"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "label": "Type"
+  },
+  {
+   "fieldname": "sub_type",
+   "fieldtype": "Data",
+   "label": "Sub-Type"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit"
+  },
+  {
+   "fieldname": "workplace",
+   "fieldtype": "Data",
+   "label": "Workplace"
+  },
+  {
+   "fieldname": "meter_name",
+   "fieldtype": "Data",
+   "label": "Meter Name"
+  },
+  {
+   "fieldname": "meter_number",
+   "fieldtype": "Data",
+   "label": "Meter Number"
+  },
+  {
+   "fieldname": "month",
+   "fieldtype": "Data",
+   "label": "Month",
+   "reqd": 1
+  },
+  {
+   "fieldname": "month_value",
+   "fieldtype": "Float",
+   "label": "Month Value",
+   "reqd": 1
+  },
+  {
+   "fieldname": "emission_factor",
+   "fieldtype": "Link",
+   "label": "Emission Factor",
+   "options": "Emission Factor"
+  },
+  {
+   "fieldname": "calculated_co2e",
+   "fieldtype": "Float",
+   "label": "Calculated CO2e (kg)"
+  },
+  {
+   "fieldname": "co2_component",
+   "fieldtype": "Float",
+   "label": "CO2 Component"
+  },
+  {
+   "fieldname": "ch4_component",
+   "fieldtype": "Float",
+   "label": "CH4 Component"
+  },
+  {
+   "fieldname": "n2o_component",
+   "fieldtype": "Float",
+   "label": "N2O Component"
+  },
+  {
+   "fieldname": "carbon_factor_override",
+   "fieldtype": "Float",
+   "label": "Carbon Factor Override"
+  },
+  {
+   "fieldname": "is_matched",
+   "fieldtype": "Check",
+   "label": "Is Matched",
+   "default": 0
+  },
+  {
+   "fieldname": "matching_method",
+   "fieldtype": "Select",
+   "label": "Matching Method",
+   "options": "Direct\nDirect-Relaxed\nFallback\nOverride\nNone",
+   "default": "None"
+  }
+ ]
+}

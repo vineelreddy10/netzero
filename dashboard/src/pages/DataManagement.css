@@ -1,0 +1,139 @@
+/* ── Upload Drop Zone ──────────────────────────────────────── */
+
+.upload-zone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.upload-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  box-shadow: 0 0 0 4px oklch(52% 0.18 152 / 0.12);
+}
+
+.upload-zone h3 {
+  font-size: 1.1rem;
+  margin-bottom: var(--space-2);
+}
+
+.upload-zone p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-4);
+}
+
+.upload-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--accent-light);
+  color: var(--accent);
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.upload-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: var(--space-3);
+}
+
+/* ── File Name & Icon ──────────────────────────────────────── */
+
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.file-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: oklch(95% 0.08 85);
+  color: oklch(65% 0.18 85);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Progress Bar ──────────────────────────────────────────── */
+
+.progress-bar {
+  height: 6px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+/* ── AI Panel ──────────────────────────────────────────────── */
+
+.ai-panel {
+  background: linear-gradient(135deg, oklch(96% 0.03 160), oklch(98% 0.01 160));
+  border: 1px solid oklch(90% 0.015 160);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+}
+
+.ai-panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.ai-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: oklch(52% 0.18 152 / 0.15);
+  color: var(--accent-text);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+}
+
+.ai-prompt-area {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.ai-prompt-area .input {
+  flex: 1;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .upload-zone {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .ai-prompt-area {
+    flex-direction: column;
+  }
+
+  .ai-prompt-area .btn {
+    justify-content: center;
+  }
+}

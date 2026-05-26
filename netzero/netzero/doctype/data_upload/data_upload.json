@@ -1,0 +1,93 @@
+{
+ "name": "Data Upload",
+ "module": "Netzero",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "uploaded_file",
+   "fieldtype": "Attach",
+   "label": "Uploaded File"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "default": "Draft",
+   "options": "Draft\nQueued\nProcessing\nProcessed\nFailed"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Data",
+   "label": "Company"
+  },
+  {
+   "fieldname": "reporting_period",
+   "fieldtype": "Data",
+   "label": "Reporting Period"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Data",
+   "label": "Country"
+  },
+  {
+   "fieldname": "site_name",
+   "fieldtype": "Data",
+   "label": "Site Name"
+  },
+  {
+   "fieldname": "file_owner",
+   "fieldtype": "Data",
+   "label": "File Owner"
+  },
+  {
+   "fieldname": "total_records",
+   "fieldtype": "Int",
+   "label": "Total Records",
+   "default": 0
+  },
+  {
+   "fieldname": "total_co2e",
+   "fieldtype": "Float",
+   "label": "Total CO2e (kg)",
+   "default": 0
+  },
+  {
+   "fieldname": "scope_summary",
+   "fieldtype": "Small Text",
+   "label": "Scope Summary"
+  },
+  {
+   "fieldname": "error_log",
+   "fieldtype": "Long Text",
+   "label": "Error Log"
+  },
+  {
+   "fieldname": "entries",
+   "fieldtype": "Table",
+   "label": "Emission Data Entries",
+   "options": "Emission Data Entry"
+  }
+ ],
+ "autoname": "format:DUP-{####}",
+ "naming_rule": "Expression",
+ "permissions": [
+  {
+   "role": "All",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "System Manager",
+   "delete": 1
+  }
+ ]
+}

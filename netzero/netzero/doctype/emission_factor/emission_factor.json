@@ -1,0 +1,85 @@
+{
+ "name": "Emission Factor",
+ "module": "Netzero",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "year",
+   "fieldtype": "Data",
+   "label": "Year",
+   "reqd": 1
+  },
+   {
+    "fieldname": "factor_id",
+    "fieldtype": "Data",
+    "label": "Factor ID",
+    "reqd": 1
+   },
+  {
+   "fieldname": "scope",
+   "fieldtype": "Select",
+   "label": "Scope",
+   "reqd": 1,
+   "options": "Scope 1\nScope 2\nScope 3\nOutside of Scopes"
+  },
+  {
+   "fieldname": "level_1",
+   "fieldtype": "Data",
+   "label": "Level 1"
+  },
+  {
+   "fieldname": "level_2",
+   "fieldtype": "Data",
+   "label": "Level 2"
+  },
+  {
+   "fieldname": "level_3",
+   "fieldtype": "Data",
+   "label": "Level 3"
+  },
+  {
+   "fieldname": "level_4",
+   "fieldtype": "Data",
+   "label": "Level 4"
+  },
+  {
+   "fieldname": "column_text",
+   "fieldtype": "Small Text",
+   "label": "Column Text"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "label": "UOM",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ghg_unit",
+   "fieldtype": "Data",
+   "label": "GHG Unit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "conversion_factor",
+   "fieldtype": "Float",
+   "label": "Conversion Factor",
+   "reqd": 1
+  }
+ ],
+  "autoname": "Prompt",
+  "naming_rule": "Set by user",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "All",
+   "read": 1
+  }
+ ]
+}

@@ -25,8 +25,8 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/netzero/css/netzero.css"
-# app_include_js = "/assets/netzero/js/netzero.js"
+app_include_css = "/assets/netzero/dashboard/assets/index.css"
+app_include_js = "/assets/netzero/dashboard/assets/index.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/netzero/css/netzero.css"
@@ -259,3 +259,5 @@ require_type_annotated_api_methods = True
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+website_route_rules = [{'from_route': '/dashboard/<path:app_path>', 'to_route': 'dashboard'},]
