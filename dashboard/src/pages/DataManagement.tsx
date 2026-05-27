@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useUploadFile, useUploadList, useDataQuality } from '../hooks/useDataUpload'
 import { useDownloadTemplate } from '../hooks/useTemplate'
 import './DataManagement.css'
@@ -10,6 +10,7 @@ export default function DataManagement() {
   const [reportingYear, setReportingYear] = useState(String(new Date().getFullYear()))
   const fileInputRef = useRef<HTMLInputElement>(null)
   const dragCounter = useRef(0)
+  const [toasts, setToasts] = useState<{ id: string; uploadName: string; status: string; description: string }[]>([])
 
   const { call: uploadFile } = useUploadFile()
   const {
@@ -21,19 +22,54 @@ export default function DataManagement() {
   const { data: quality } = useDataQuality()
   const { download } = useDownloadTemplate()
 
+  // Poll every 2s and update toast statuses from the upload list
+  useEffect(() => {
+    if (toasts.length === 0) return
+    const interval = setInterval(() => refreshUploads(), 2000)
+    return () => clearInterval(interval)
+  }, [toasts.length, refreshUploads])
+
+  // Sync toast statuses from upload list
+  useEffect(() => {
+    if (!uploads || toasts.length === 0) return
+    setToasts(prev => prev.map(t => {
+      const u = (uploads as any[]).find((x: any) => x.name === t.uploadName)
+      if (!u) return t
+      return { ...t, status: u.status, description: u.status === 'Processed' ? 'Done' : u.status === 'Failed' ? 'Failed' : t.description }
+    }))
+  }, [uploads])
+
+  // Auto-dismiss completed toasts after 5s
+  useEffect(() => {
+    const completed = toasts.filter(t => t.status === 'Processed' || t.status === 'Failed')
+    if (completed.length === 0) return
+    const timer = setTimeout(() => {
+      setToasts(prev => prev.filter(t => completed.find(c => c.id === t.id) === undefined))
+    }, 5000)
+    return () => clearTimeout(timer)
+  }, [toasts])
+
+  const dismissToast = (id: string) => {
+    setToasts(prev => prev.filter(t => t.id !== id))
+  }
+
   const handleFile = useCallback(
     async (file: File) => {
       if (!file.name.match(/\.(xlsx|xls|csv)$/i)) {
         alert('Please upload an Excel (.xlsx) or CSV file.')
         return
       }
+      const toastId = Date.now().toString()
+      setToasts(prev => [...prev, { id: toastId, uploadName: '', status: 'Queued', description: 'Uploading...' }])
       setUploading(true)
       try {
-        await uploadFile(file, file.name, reportingYear)
+        const result = await uploadFile(file, file.name, reportingYear)
+        const uploadName = result?.message?.data_upload || result?.data_upload || ''
+        setToasts(prev => prev.map(t => t.id === toastId ? { ...t, uploadName, description: 'Queued — processing in background...' } : t))
         refreshUploads()
       } catch (err) {
         console.error('Upload error:', err)
-        alert('Upload failed. Check console for details.')
+        setToasts(prev => prev.map(t => t.id === toastId ? { ...t, status: 'Failed', description: 'Upload failed' } : t))
       } finally {
         setUploading(false)
       }
@@ -123,6 +159,24 @@ export default function DataManagement() {
         </p>
       </div>
 
+      {toasts.length > 0 && (
+        <div className="toast-container">
+          {toasts.map(t => (
+            <div key={t.id} className={`toast toast-${t.status.toLowerCase()}`}>
+              <div className="toast-body">
+                <span className="toast-icon">
+                  {t.status === 'Processed' ? '✓' : t.status === 'Failed' ? '✗' : '◌'}
+                </span>
+                <span className="toast-msg">
+                  {t.uploadName || 'Upload'} — {t.description}
+                </span>
+              </div>
+              <button className="toast-close" onClick={() => dismissToast(t.id)}>×</button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="tabs">
         <button
           className={`tab ${activeTab === 'upload' ? 'active' : ''}`}
@@ -178,68 +232,76 @@ export default function DataManagement() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
             >
-              <div className="upload-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
-              </div>
-              <h3>{uploading ? 'Uploading...' : 'Drag &amp; drop your Excel file'}</h3>
-              <p>Supports .xlsx and .csv files with emissions data</p>
-              <div
-                style={{
-                  display: 'flex',
-                  gap: 'var(--space-3)',
-                  justifyContent: 'center',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <button
-                  className="btn btn-primary"
-                  onClick={handleBrowseClick}
-                  disabled={uploading}
-                >
-                  {uploading ? 'Processing...' : 'Browse Files'}
-                </button>
-                <button className="btn btn-ghost" onClick={download}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    style={{ marginRight: 6 }}
+              {uploading ? (
+                <div style={{ textAlign: 'center', padding: 'var(--space-6)', color: 'var(--muted)' }}>
+                  Uploading file...
+                </div>
+              ) : (
+                <>
+                  <div className="upload-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <h3>{uploading ? 'Uploading...' : 'Drag &amp; drop your Excel file'}</h3>
+                  <p>Supports .xlsx and .csv files with emissions data</p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 'var(--space-3)',
+                      justifyContent: 'center',
+                      flexWrap: 'wrap',
+                    }}
                   >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  Download Template
-                </button>
-              </div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept=".xlsx,.csv"
-                onChange={handleInputChange}
-                hidden
-              />
-              <p className="upload-hint">
-                Max file size: 50MB. Use our template for best results.
-              </p>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleBrowseClick}
+                      disabled={uploading}
+                    >
+                      {uploading ? 'Processing...' : 'Browse Files'}
+                    </button>
+                    <button className="btn btn-ghost" onClick={download}>
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ marginRight: 6 }}
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      Download Template
+                    </button>
+                  </div>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept=".xlsx,.csv"
+                    onChange={handleInputChange}
+                    hidden
+                  />
+                  <p className="upload-hint">
+                    Max file size: 50MB. Use our template for best results.
+                  </p>
+                </>
+              )}
             </div>
           </div>
 

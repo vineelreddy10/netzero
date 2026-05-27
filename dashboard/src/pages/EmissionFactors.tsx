@@ -143,7 +143,7 @@ export default function EmissionFactors() {
         setUploading(false)
       }
     },
-    [uploadFile, uploadYear, refreshList],
+    [uploadFile, uploadYear],
   )
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -272,59 +272,66 @@ export default function EmissionFactors() {
               />
             </div>
 
-            <div
-              className={`upload-zone ${isDragOver ? 'drag-over' : ''}`}
-              onDragEnter={handleDragEnter}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-            >
-              <div className="upload-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
+            {uploading ? (
+              <div style={{ textAlign: 'center', padding: 'var(--space-6)', color: 'var(--muted)' }}>
+                Processing... refreshing shortly.
               </div>
-              <h3>{uploading ? 'Uploading...' : 'Drag & drop your Excel file'}</h3>
-              <p>Supports .xlsx and .csv files with emission factor data</p>
+            ) : (
               <div
-                style={{
-                  display: 'flex',
-                  gap: 'var(--space-3)',
-                  justifyContent: 'center',
-                  flexWrap: 'wrap',
-                }}
+                className={`upload-zone ${isDragOver ? 'drag-over' : ''}`}
+                onDragEnter={handleDragEnter}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
               >
-                <button
-                  className="btn btn-primary"
-                  onClick={handleBrowseClick}
-                  disabled={uploading}
+                <div className="upload-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <h3>{uploading ? 'Uploading...' : 'Drag & drop your Excel file'}</h3>
+                <p>Supports .xlsx and .csv files with emission factor data</p>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 'var(--space-3)',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                  }}
                 >
-                  {uploading ? 'Processing...' : 'Browse Files'}
-                </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={handleBrowseClick}
+                    disabled={uploading}
+                  >
+                    {uploading ? 'Processing...' : 'Browse Files'}
+                  </button>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  hidden
+                  onChange={handleInputChange}
+                />
+                <p className="upload-hint">
+                  Max file size: 50MB. Factors are keyed by combination of scope,
+                  level 1-4, and unit of measure.
+                </p>
               </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                hidden
-                onChange={handleInputChange}
-              />
-              <p className="upload-hint">
-                Max file size: 50MB. Factors are keyed by combination of scope,
-                level 1-4, and unit of measure.
-              </p>
-            </div>
+            )
+            }
           </div>
 
           <div className="card">

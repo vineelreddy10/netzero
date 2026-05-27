@@ -1,3 +1,55 @@
+/* ── Upload Status Panel ───────────────────────────────────── */
+
+.upload-status-panel {
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  text-align: left;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+.status-panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot-active { background: var(--green-500); animation: pulse 2s infinite; }
+.dot-inactive { background: var(--muted); }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.status-text { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.dot-active + .status-text { color: var(--green-500); }
+.dot-inactive + .status-text { color: var(--muted); }
+
+.status-progress-bar {
+  height: 6px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: var(--space-3);
+}
+.status-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--green-500));
+  transition: width 0.5s ease;
+}
+
+.status-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+.status-stage { font-weight: 600; color: var(--fg); }
+.status-description { color: var(--muted); text-align: right; flex: 1; margin-left: var(--space-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.status-done { margin-top: var(--space-3); font-size: 0.8125rem; color: var(--green-500); font-weight: 500; }
+.status-error { margin-top: var(--space-3); font-size: 0.8125rem; color: var(--danger); font-weight: 500; }
+
 /* ── Form Labels ──────────────────────────────────────────── */
 
 .form-label {

@@ -22,11 +22,12 @@ export function useFactorUpload() {
   const { call, loading, error, reset } = useFrappePostCall<FrappeResponse<EmissionFactorUploadResponse>>(
     'netzero.api.emission_factors.upload_emission_factors',
   )
-  const { upload, loading: fileLoading } = useFrappeFileUpload()
+  const { upload: uploadFileApi, loading: fileLoading } = useFrappeFileUpload()
 
   const uploadFile = async (file: File, default_year?: string, replace_year = false) => {
-    const fileResult = await upload(file, { isPrivate: false } as any)
-    return call({ file_url: fileResult.file_url, default_year: default_year || '', replace_year: String(replace_year) })
+    const fileResult = await uploadFileApi(file, { isPrivate: false } as any)
+    const result = await call({ file_url: fileResult.file_url, default_year: default_year || '', replace_year: String(replace_year) })
+    return result
   }
 
   return { call: uploadFile, loading: loading || fileLoading, error, reset }

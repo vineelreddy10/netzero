@@ -66,6 +66,7 @@ export interface UploadResult {
   matched_rows: number
   unmatched_rows: number
   errors: string[]
+  job_id?: string
 }
 
 export interface CategoryMapping {

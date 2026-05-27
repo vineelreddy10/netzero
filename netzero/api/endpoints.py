@@ -22,7 +22,15 @@ def download_template() -> None:
 
 
 @frappe.whitelist(allow_guest=True)
-def get_template_info() -> dict:
+def get_socketio_sid() -> dict:
+    """Return the current session's ID for Socket.IO authentication.
+
+    The session ID is stored in the HttpOnly ``sid`` cookie, which
+    JavaScript cannot read directly.  This endpoint exposes it so the
+    frontend can pass it to the Socket.IO server on port 9000 for
+    user-based realtime events.
+    """
+    return {"sid": frappe.session.sid, "user": frappe.session.user}
     """Return metadata about the available template."""
     file_path = frappe.get_app_path("netzero", "public", "files", "carbon_data_template.xlsx")
     if os.path.exists(file_path):
