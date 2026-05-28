@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { useFactorList, useFactorUpload, useFactorDeleteAll } from '../hooks/useEmissionFactors'
-import type { EmissionFactorListItem } from '../types/emission'
+import { useFactorList, useFactorUpload, useFactorDeleteAll, useDatasetList, useDatasetUpload, useDatasetActivate } from '../hooks/useEmissionFactors'
+import type { EmissionFactorListItem, EmissionFactorDataset } from '../types/emission'
 import './DataManagement.css'
 import './EmissionFactors.css'
 
@@ -104,6 +104,26 @@ export default function EmissionFactors() {
   const { call: uploadFile } = useFactorUpload()
   const { call: deleteAll, loading: deleting } = useFactorDeleteAll()
 
+  // ── Dataset state ──
+  const [datasetSectionOpen, setDatasetSectionOpen] = useState(true)
+  const [datasetDragOver, setDatasetDragOver] = useState(false)
+  const [datasetUploading, setDatasetUploading] = useState(false)
+  const [datasetName, setDatasetName] = useState('')
+  const datasetFileInputRef = useRef<HTMLInputElement>(null)
+  const datasetDragCounter = useRef(0)
+
+  const {
+    data: datasetData,
+    error: datasetError,
+    isLoading: datasetLoading,
+    mutate: refreshDatasets,
+  } = useDatasetList()
+
+  const { call: datasetUpload } = useDatasetUpload()
+  const { call: activateDataset } = useDatasetActivate()
+
+  const datasets: EmissionFactorDataset[] = datasetData?.message?.datasets ?? []
+
   const {
     data: rawData,
     error: listError,
@@ -199,6 +219,79 @@ export default function EmissionFactors() {
     }
   }
 
+  const handleDatasetFile = useCallback(
+    async (file: File) => {
+      if (!file.name.match(/\.(xlsx|xls|csv)$/i)) {
+        alert('Please upload an Excel (.xlsx) or CSV file.')
+        return
+      }
+      if (!datasetName.trim()) {
+        const entered = window.prompt('Enter a dataset name (e.g. "UK Government 2025"):')
+        if (!entered?.trim()) return
+        setDatasetName(entered.trim())
+      }
+      setDatasetUploading(true)
+      try {
+        const name = datasetName.trim() || `Dataset ${new Date().toISOString().slice(0, 10)}`
+        await datasetUpload(file, name)
+        refreshDatasets()
+        refreshList()
+      } catch (err) {
+        console.error('Dataset upload error:', err)
+        alert('Dataset upload failed. Check console for details.')
+      } finally {
+        setDatasetUploading(false)
+      }
+    },
+    [datasetUpload, datasetName, refreshDatasets, refreshList],
+  )
+
+  const handleDatasetDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
+  const handleDatasetDragEnter = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    datasetDragCounter.current++
+    setDatasetDragOver(true)
+  }
+
+  const handleDatasetDragLeave = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    datasetDragCounter.current--
+    if (datasetDragCounter.current <= 0) {
+      datasetDragCounter.current = 0
+      setDatasetDragOver(false)
+    }
+  }
+
+  const handleDatasetDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setDatasetDragOver(false)
+    datasetDragCounter.current = 0
+    const files = e.dataTransfer.files
+    if (files.length > 0) handleDatasetFile(files[0])
+  }
+
+  const handleActivate = async (dataset: string, year: string) => {
+    if (!window.confirm(`Activate "${dataset}" for ${year}? This will deactivate all other datasets for this year.`)) return
+    try {
+      await activateDataset({ dataset, year } as Record<string, string>)
+      refreshDatasets()
+    } catch (err) {
+      console.error('Activate error:', err)
+      alert('Failed to activate dataset.')
+    }
+  }
+
+  const handleViewFactors = () => {
+    setDatasetSectionOpen(false)
+  }
+
   const handleYearFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setYearFilter(e.target.value)
     setPage(0)
@@ -246,6 +339,217 @@ export default function EmissionFactors() {
           Upload and manage emission factor reference data. Factors are used to
           calculate CO2e emissions from consumption data.
         </p>
+      </div>
+
+      {/* ── Dataset Section ── */}
+      <div className="card" style={{ marginBottom: 'var(--space-8)' }}>
+        <div
+          className="dataset-card-header"
+          onClick={() => setDatasetSectionOpen((prev) => !prev)}
+          style={{ padding: 'var(--space-4)' }}
+        >
+          <h2 className="card-title" style={{ margin: 0 }}>
+            <svg
+              className={`dataset-collapse-icon ${datasetSectionOpen ? 'open' : ''}`}
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              style={{ marginRight: 'var(--space-2)' }}
+            >
+              <path d="M6 4l4 4-4 4" />
+            </svg>
+            Emission Factor Datasets
+          </h2>
+          {!datasetLoading && (
+            <span className="text-mono" style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+              {datasets.length} dataset{datasets.length !== 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
+
+        {datasetSectionOpen && (
+          <>
+            {/* Dataset Upload Zone */}
+            <div style={{ padding: '0 var(--space-4) var(--space-4)' }}>
+              {datasetUploading ? (
+                <div style={{ textAlign: 'center', padding: 'var(--space-6)', color: 'var(--muted)' }}>
+                  Processing... refreshing shortly.
+                </div>
+              ) : (
+                <div
+                  className={`upload-zone ${datasetDragOver ? 'drag-over' : ''}`}
+                  onDragEnter={handleDatasetDragEnter}
+                  onDragOver={handleDatasetDragOver}
+                  onDragLeave={handleDatasetDragLeave}
+                  onDrop={handleDatasetDrop}
+                >
+                  <div className="upload-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="24"
+                      height="24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <h3>Upload New Dataset</h3>
+                  <p>
+                    Drag and drop a UK Government GHG Conversion Factors spreadsheet (CSV or Excel)
+                  </p>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 'var(--space-3)',
+                      justifyContent: 'center',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => datasetFileInputRef.current?.click()}
+                      disabled={datasetUploading}
+                    >
+                      {datasetUploading ? 'Processing...' : 'Select File'}
+                    </button>
+                  </div>
+                  <input
+                    ref={datasetFileInputRef}
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    hidden
+                    onChange={(e) => {
+                      const files = e.target.files
+                      if (files && files.length > 0) handleDatasetFile(files[0])
+                      if (datasetFileInputRef.current) datasetFileInputRef.current.value = ''
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Dataset Table */}
+            <div style={{ padding: 0, overflow: 'hidden' }}>
+              <table className="file-table dataset-table" style={{ margin: 0 }}>
+                <thead>
+                  <tr>
+                    <th>Dataset Name</th>
+                    <th>Reporting Year</th>
+                    <th>Published Date</th>
+                    <th>Status</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {datasetLoading && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--muted)' }}>
+                        Loading datasets...
+                      </td>
+                    </tr>
+                  )}
+                  {datasetError && !datasetLoading && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--danger)' }}>
+                        Failed to load datasets.
+                      </td>
+                    </tr>
+                  )}
+                  {!datasetLoading && !datasetError && datasets.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--muted)' }}>
+                        No datasets found. Upload a spreadsheet to get started.
+                      </td>
+                    </tr>
+                  )}
+                  {!datasetLoading &&
+                    !datasetError &&
+                    datasets.map((ds) => (
+                      <tr key={`${ds.dataset}_${ds.year}`}>
+                        <td>
+                          <div className="dataset-name-cell">
+                            <div className="dataset-icon">
+                              {ds.dataset.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                              <strong>{ds.dataset}</strong>
+                              <br />
+                              <span className="text-xs" style={{ color: 'var(--muted)' }}>
+                                {ds.factor_count.toLocaleString()} factors
+                                {ds.active_count > 0 && ` (${ds.active_count.toLocaleString()} active)`}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span className="text-mono">{ds.year}</span>
+                        </td>
+                        <td className="text-xs">
+                          {ds.last_imported
+                            ? formatDate(ds.last_imported)
+                            : '-'}
+                        </td>
+                        <td>
+                          {ds.status === 'Active' ? (
+                            <span className="badge badge-success">{ds.status}</span>
+                          ) : (
+                            <span className="badge badge-neutral">{ds.status}</span>
+                          )}
+                        </td>
+                        <td>
+                          <div className="actions-cell" style={{ justifyContent: 'flex-end' }}>
+                            {ds.status !== 'Active' && (
+                              <button
+                                className="btn btn-ghost btn-sm"
+                                onClick={() => handleActivate(ds.dataset, ds.year)}
+                              >
+                                Activate
+                              </button>
+                            )}
+                            <button
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => handleViewFactors()}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 'var(--space-2)',
+                                fontSize: '0.8125rem',
+                                fontWeight: 500,
+                                color: 'var(--accent)',
+                              }}
+                            >
+                              View Factors
+                              <svg
+                                viewBox="0 0 16 16"
+                                width="14"
+                                height="14"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                              >
+                                <path d="M6 4l4 4-4 4" />
+                              </svg>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="grid-2" style={{ marginBottom: 'var(--space-10)' }}>

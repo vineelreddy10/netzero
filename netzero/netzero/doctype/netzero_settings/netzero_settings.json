@@ -1,0 +1,77 @@
+{
+ "name": "Netzero Settings",
+ "module": "Netzero",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_single": 1,
+ "fields": [
+  {
+   "fieldname": "section_general",
+   "fieldtype": "Section Break",
+   "label": "General Settings"
+  },
+  {
+   "fieldname": "default_upload_limit",
+   "fieldtype": "Int",
+   "label": "Default Upload Limit Per Day",
+   "default": 100
+  },
+  {
+   "fieldname": "default_retention_days",
+   "fieldtype": "Int",
+   "label": "Default Upload Retention Days",
+   "default": 365
+  },
+  {
+   "fieldname": "allow_self_registration",
+   "fieldtype": "Check",
+   "label": "Allow Self Registration",
+   "default": 0
+  },
+  {
+   "fieldname": "allowed_domains",
+   "fieldtype": "Small Text",
+   "label": "Allowed Email Domains"
+  },
+  {
+   "fieldname": "default_factor_dataset",
+   "fieldtype": "Data",
+   "label": "Default Factor Dataset",
+   "default": "UK-Gov-2025"
+  },
+  {
+   "fieldname": "section_override",
+   "fieldtype": "Section Break",
+   "label": "Override Settings"
+  },
+  {
+   "fieldname": "max_active_overrides",
+   "fieldtype": "Int",
+   "label": "Max Active Overrides Per Company",
+   "default": 50
+  },
+  {
+   "fieldname": "track_override_usage",
+   "fieldtype": "Check",
+   "label": "Track Override Usage",
+   "default": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "NetZero Superadmin",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Company Admin",
+   "read": 1,
+   "write": 0
+  }
+ ]
+}

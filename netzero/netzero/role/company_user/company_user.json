@@ -1,0 +1,13 @@
+{
+ "doctype": "Role",
+ "name": "Company User",
+ "__meta": {
+  "name": "Company User",
+  "doctype": "Role"
+ },
+ "role_name": "Company User",
+ "desk_access": 1,
+ "home_page": "/dashboard",
+ "search_bar": 1,
+ "is_custom": 0
+}

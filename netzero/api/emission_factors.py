@@ -224,6 +224,92 @@ def delete_emission_factor(name: str) -> dict:
     return {"status": "success", "message": f"Emission factor {name} deleted"}
 
 
+@frappe.whitelist(methods=["GET"])
+def list_datasets() -> dict:
+    """Return a summary of all datasets in the system.
+
+    Returns:
+        Dict with ``datasets`` list (dataset name, year, factor_count,
+        active_count, last_imported).
+    """
+    from netzero.services.factor_service import FactorService
+
+    datasets = FactorService.get_active_datasets()
+
+    return {
+        "datasets": datasets,
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def upload_dataset(
+    file_url: str | None = None,
+    dataset: str | None = None,
+    default_year: str | None = None,
+    replace_year: bool = False,
+) -> dict:
+    """Upload a new emission factor dataset.
+
+    Accepts a file upload and assigns a dataset name to all factors.
+
+    Args:
+        file_url: URL of the previously-uploaded Excel file.
+        dataset: Dataset name (e.g. "UK Government 2025").
+        default_year: Override auto-detected year.
+        replace_year: If True, delete existing factors for the year + dataset.
+    """
+    if not file_url:
+        file_url = frappe.form_dict.get("file_url")
+    if not dataset:
+        frappe.throw("dataset is required")
+    if not file_url:
+        frappe.throw("No file_url provided")
+
+    if not frappe.db.exists("File", {"file_url": file_url}):
+        frappe.throw(f"File not found: {file_url}")
+
+    if isinstance(replace_year, str):
+        replace_year = replace_year.lower() in ("true", "1", "yes")
+
+    job = frappe.enqueue(
+        "netzero.api.tasks.process_ef_upload_background",
+        file_url=file_url,
+        dataset=dataset,
+        default_year=default_year,
+        replace_year=replace_year,
+        queue="default",
+        timeout=900,
+        enqueue_after_commit=True,
+    )
+
+    return {
+        "status": "queued",
+        "job_id": getattr(job, "id", None),
+        "dataset": dataset,
+        "message": (
+            f"Dataset upload enqueued. "
+            "Processing in background..."
+        ),
+    }
+
+
+@frappe.whitelist(methods=["POST"])
+def activate_dataset(dataset: str, year: str) -> dict:
+    """Activate a dataset, deactivating all others for that year.
+
+    Args:
+        dataset: Dataset name to activate.
+        year: Target year.
+    """
+    from netzero.services.factor_service import FactorService
+
+    if not dataset or not year:
+        frappe.throw("Both dataset and year are required")
+
+    result = FactorService.activate_dataset(dataset, year)
+    return result
+
+
 @frappe.whitelist(methods=["DELETE"])
 def delete_all_emission_factors() -> dict:
     """Delete all emission factors.

@@ -31,6 +31,10 @@ def get_socketio_sid() -> dict:
     user-based realtime events.
     """
     return {"sid": frappe.session.sid, "user": frappe.session.user}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_template_info() -> dict:
     """Return metadata about the available template."""
     file_path = frappe.get_app_path("netzero", "public", "files", "carbon_data_template.xlsx")
     if os.path.exists(file_path):
@@ -173,3 +177,138 @@ def get_data_quality() -> dict:
         result.setdefault(scope_name, 0.0)
 
     return result
+
+
+# =============================================================================
+# Superadmin Impersonation Flow
+# =============================================================================
+
+
+@frappe.whitelist(methods=["POST"])
+def start_impersonation(target_user: str, company: str | None = None) -> dict:
+    """Start impersonating a user. Superadmin only.
+
+    Uses native Frappe ``frappe.set_user()`` — no custom session manipulation.
+    Creates ``ImpersonationLog`` audit entry for compliance.
+    """
+    from netzero.services.impersonation_service import ImpersonationService
+
+    # Verify caller is Superadmin
+    if "NetZero Superadmin" not in frappe.get_roles():
+        frappe.throw(
+            _("Only Superadmin can impersonate users"), frappe.PermissionError
+        )
+
+    return ImpersonationService.start_impersonation(target_user, company)
+
+
+@frappe.whitelist(methods=["POST"])
+def end_impersonation() -> dict:
+    """End current impersonation and restore the original user."""
+    from netzero.services.impersonation_service import ImpersonationService
+
+    return ImpersonationService.end_impersonation()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_impersonation_status() -> dict:
+    """Check whether the current session is an impersonation.
+
+    Returns impersonation metadata for the frontend banner (actor name,
+    target name) when active, or ``{"is_impersonating": False}``.
+    """
+    from netzero.services.impersonation_service import ImpersonationService
+
+    active = ImpersonationService.get_active_impersonation()
+    if active:
+        return {
+            "is_impersonating": True,
+            "actor": active["actor"],
+            "target_user": active["target_user"],
+            "actor_name": frappe.db.get_value(
+                "User", active["actor"], "full_name"
+            )
+            or active["actor"],
+            "target_name": frappe.db.get_value(
+                "User", active["target_user"], "full_name"
+            )
+            or active["target_user"],
+        }
+    return {"is_impersonating": False}
+
+
+@frappe.whitelist(methods=["GET"])
+def get_impersonation_history(limit: int = 50) -> list:
+    """Return impersonation audit log, most recent first. Superadmin only.
+
+    Permission check is delegated to the caller — the service method
+    returns data for all users (gate here in the API layer).
+    """
+    from netzero.services.impersonation_service import ImpersonationService
+
+    if "NetZero Superadmin" not in frappe.get_roles():
+        frappe.throw(
+            _("Only Superadmin can view impersonation history"),
+            frappe.PermissionError,
+        )
+
+    return ImpersonationService.get_history()
+
+
+# =============================================================================
+# Company Operations
+# =============================================================================
+
+
+@frappe.whitelist(methods=["GET"])
+def get_company_list() -> list:
+    """Return companies visible to the current user."""
+    from netzero.services.tenant_service import TenantService
+
+    return TenantService.get_user_companies()
+
+
+@frappe.whitelist(methods=["GET"])
+def get_company_detail(company: str) -> dict:
+    """Return full detail for a single company."""
+    from netzero.services.company_service import CompanyService
+
+    return CompanyService.get_company_detail(company)
+
+
+@frappe.whitelist(methods=["POST"])
+def activate_company(company: str) -> dict:
+    """Transition a company from **Draft** → **Active**."""
+    from netzero.services.company_service import CompanyService
+
+    return CompanyService.activate_company(company)
+
+
+@frappe.whitelist(methods=["POST"])
+def suspend_company(company: str) -> dict:
+    """Transition a company from **Active** → **Suspended**."""
+    from netzero.services.company_service import CompanyService
+
+    return CompanyService.suspend_company(company)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_netzero_settings() -> dict:
+    """Get NetZero settings. Available to all authenticated users."""
+    settings = frappe.get_single("Netzero Settings")
+    return settings.as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def update_netzero_settings() -> dict:
+    """Update NetZero settings. Superadmin only."""
+    if "NetZero Superadmin" not in frappe.get_roles():
+        frappe.throw("Only Superadmin can update settings", frappe.PermissionError)
+
+    data = frappe.local.form_dict
+    settings = frappe.get_single("Netzero Settings")
+    for key, value in data.items():
+        if hasattr(settings, key):
+            settings.set(key, value)
+    settings.save(ignore_permissions=True)
+    return settings.as_dict()

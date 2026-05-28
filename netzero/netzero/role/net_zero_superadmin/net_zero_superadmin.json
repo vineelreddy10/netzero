@@ -1,0 +1,13 @@
+{
+ "doctype": "Role",
+ "name": "NetZero Superadmin",
+ "__meta": {
+  "name": "NetZero Superadmin",
+  "doctype": "Role"
+ },
+ "role_name": "NetZero Superadmin",
+ "desk_access": 1,
+ "home_page": "/dashboard",
+ "search_bar": 1,
+ "is_custom": 0
+}

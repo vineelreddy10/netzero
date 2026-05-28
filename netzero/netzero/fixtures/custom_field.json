@@ -1,0 +1,237 @@
+[
+  {
+    "dt": "Company",
+    "fieldname": "company_status",
+    "fieldtype": "Select",
+    "label": "Company Status",
+    "options": "Draft\nActive\nSuspended\nArchived",
+    "default": "Draft",
+    "reqd": 1,
+    "insert_after": "company_logo",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "tenant_enabled",
+    "fieldtype": "Check",
+    "label": "Tenant Enabled",
+    "default": "1",
+    "insert_after": "company_status",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "company_code",
+    "fieldtype": "Data",
+    "label": "Company Code",
+    "reqd": 1,
+    "insert_after": "tenant_enabled",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "default_factor_dataset",
+    "fieldtype": "Data",
+    "label": "Default Factor Dataset",
+    "insert_after": "company_code",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "default_reporting_year",
+    "fieldtype": "Int",
+    "label": "Default Reporting Year",
+    "insert_after": "default_factor_dataset",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "override_enabled",
+    "fieldtype": "Check",
+    "label": "Override Enabled",
+    "default": "0",
+    "insert_after": "default_reporting_year",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "allow_impersonation",
+    "fieldtype": "Check",
+    "label": "Allow Impersonation",
+    "default": "1",
+    "insert_after": "override_enabled",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "onboarding_completed",
+    "fieldtype": "Check",
+    "label": "Onboarding Completed",
+    "default": "0",
+    "insert_after": "allow_impersonation",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "go_live_date",
+    "fieldtype": "Date",
+    "label": "Go Live Date",
+    "insert_after": "onboarding_completed",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "support_owner",
+    "fieldtype": "Link",
+    "label": "Support Owner",
+    "options": "User",
+    "insert_after": "go_live_date",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "upload_limit_per_day",
+    "fieldtype": "Int",
+    "label": "Upload Limit Per Day",
+    "default": "100",
+    "insert_after": "support_owner",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "upload_retention_days",
+    "fieldtype": "Int",
+    "label": "Upload Retention Days",
+    "default": "365",
+    "insert_after": "upload_limit_per_day",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "active_users",
+    "fieldtype": "Int",
+    "label": "Active Users",
+    "read_only": 1,
+    "insert_after": "upload_retention_days",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "last_activity",
+    "fieldtype": "Datetime",
+    "label": "Last Activity",
+    "read_only": 1,
+    "insert_after": "active_users",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Company",
+    "fieldname": "onboarding_notes",
+    "fieldtype": "Small Text",
+    "label": "Onboarding Notes",
+    "insert_after": "last_activity",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "dataset",
+    "fieldtype": "Data",
+    "label": "Dataset",
+    "insert_after": "conversion_factor",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "active",
+    "fieldtype": "Check",
+    "label": "Active",
+    "default": "1",
+    "insert_after": "dataset",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "factor_source",
+    "fieldtype": "Select",
+    "label": "Factor Source",
+    "options": "Government\nCompany Override",
+    "insert_after": "active",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "imported_at",
+    "fieldtype": "Datetime",
+    "label": "Imported At",
+    "insert_after": "factor_source",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "imported_by",
+    "fieldtype": "Link",
+    "label": "Imported By",
+    "options": "User",
+    "insert_after": "imported_at",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "checksum",
+    "fieldtype": "Data",
+    "label": "Checksum",
+    "insert_after": "imported_by",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "effective_from",
+    "fieldtype": "Date",
+    "label": "Effective From",
+    "insert_after": "checksum",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Emission Factor",
+    "fieldname": "effective_to",
+    "fieldtype": "Date",
+    "label": "Effective To",
+    "insert_after": "effective_from",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Data Upload",
+    "fieldname": "reporting_year",
+    "fieldtype": "Data",
+    "label": "Reporting Year",
+    "insert_after": "error_log",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Data Upload",
+    "fieldname": "company_link",
+    "fieldtype": "Link",
+    "label": "Company",
+    "options": "Company",
+    "insert_after": "reporting_year",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Data Upload",
+    "fieldname": "dataset",
+    "fieldtype": "Data",
+    "label": "Dataset",
+    "insert_after": "company_link",
+    "module": "Netzero"
+  },
+  {
+    "dt": "Data Upload",
+    "fieldname": "upload_source",
+    "fieldtype": "Select",
+    "label": "Upload Source",
+    "options": "Manual\nAPI\nBulk",
+    "default": "Manual",
+    "insert_after": "dataset",
+    "module": "Netzero"
+  }
+]

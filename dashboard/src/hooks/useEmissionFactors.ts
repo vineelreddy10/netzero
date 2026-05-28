@@ -7,6 +7,9 @@ import type {
   EmissionFactorListResponse,
   EmissionFactorUploadResponse,
   EmissionFactorDeleteResponse,
+  DatasetListResponse,
+  DatasetUploadResponse,
+  DatasetActivateResponse,
 } from '../types/emission'
 import type { FrappeResponse } from '../types/api'
 
@@ -42,5 +45,39 @@ export function useFactorDeleteAll() {
 export function useFactorDelete() {
   return useFrappePostCall<FrappeResponse<EmissionFactorDeleteResponse>>(
     'netzero.api.emission_factors.delete_emission_factor',
+  )
+}
+
+export function useDatasetList() {
+  return useFrappeGetCall<FrappeResponse<DatasetListResponse>>(
+    'netzero.api.emission_factors.list_datasets',
+    undefined,
+    'datasets',
+  )
+}
+
+export function useDatasetUpload() {
+  const { call, loading, error, reset } = useFrappePostCall<FrappeResponse<DatasetUploadResponse>>(
+    'netzero.api.emission_factors.upload_dataset',
+  )
+  const { upload: uploadFileApi, loading: fileLoading } = useFrappeFileUpload()
+
+  const uploadFile = async (file: File, dataset: string, default_year?: string, replace_year = false) => {
+    const fileResult = await uploadFileApi(file, { isPrivate: false } as any)
+    const result = await call({
+      file_url: fileResult.file_url,
+      dataset,
+      default_year: default_year || '',
+      replace_year: String(replace_year),
+    })
+    return result
+  }
+
+  return { call: uploadFile, loading: loading || fileLoading, error, reset }
+}
+
+export function useDatasetActivate() {
+  return useFrappePostCall<FrappeResponse<DatasetActivateResponse>>(
+    'netzero.api.emission_factors.activate_dataset',
   )
 }

@@ -78,8 +78,32 @@
    "delete": 1
   },
   {
-   "role": "All",
-   "read": 1
+   "role": "NetZero Superadmin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Company Admin",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
+  },
+  {
+   "role": "Company User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
+  },
+  {
+   "role": "Viewer",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
   }
  ]
 }

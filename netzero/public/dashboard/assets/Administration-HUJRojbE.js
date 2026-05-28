@@ -1,0 +1,1 @@
+import{r as e}from"./index-BUSHWhUj.js";var t=e();function n(){return(0,t.jsx)(`div`,{style:{padding:`var(--space-6)`,fontSize:`14px`,color:`var(--fg-muted)`},children:`Administration — Coming Soon`})}export{n as default};

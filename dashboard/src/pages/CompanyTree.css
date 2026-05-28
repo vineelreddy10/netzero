@@ -1,0 +1,587 @@
+/* ── Company Tree ─────────────────────────────────────────── */
+
+/* ════ Summary Bar ═══════════════════════════════════════════ */
+
+.tree-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
+}
+
+.tree-summary-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tree-summary-digit {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.tree-summary-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tree-summary-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+}
+
+/* ════ Toolbar ════════════════════════════════════════════════ */
+
+.tree-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.tree-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tree-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tree-search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.tree-search .input {
+  padding-left: calc(var(--space-8) + var(--space-1));
+}
+
+.tree-search-icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.tree-count {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ════ Tree Table ════════════════════════════════════════════ */
+
+.tree-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.tree-table th {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1.5px solid var(--border-strong);
+  white-space: nowrap;
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.tree-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  vertical-align: middle;
+}
+
+.tree-table tbody tr:hover td {
+  background: var(--surface-alt);
+}
+
+.tree-table tbody tr.is-child td {
+  background: oklch(98% 0.004 160);
+}
+
+.tree-table tbody tr.is-child:hover td {
+  background: oklch(96% 0.008 160);
+}
+
+.tree-table tbody tr.is-highlighted td {
+  background: var(--accent-light);
+}
+
+/* ════ Company Cell (with tree connectors) ══════════════════ */
+
+.company-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  min-width: 0;
+}
+
+.tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  transition: transform 0.2s ease, color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.tree-toggle:hover {
+  color: var(--fg-strong);
+  background: var(--surface-alt);
+}
+
+.tree-toggle.expanded {
+  transform: rotate(90deg);
+  color: var(--fg);
+}
+
+.tree-toggle.leaf {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.company-name {
+  font-weight: 500;
+  color: var(--fg-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company-name.root-company {
+  font-weight: 600;
+}
+
+.company-industry {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: var(--space-1);
+}
+
+/* ════ Tree Connector Lines (CSS) ════════════════════════════ */
+
+.tree-indent {
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* line from parent to child: vertical pipe */
+.tree-line-v::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+
+/* horizontal branch to this row */
+.tree-line-v::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 12px;
+  height: 1.5px;
+  background: var(--border-strong);
+}
+
+/* level indicator dots / spacers */
+.tree-level-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.tree-level-dot.root {
+  background: var(--accent);
+  border-color: var(--accent);
+  width: 10px;
+  height: 10px;
+}
+
+/* ════ Status Badge in Table ═════════════════════════════════ */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status-badge-complete {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status-badge-in-progress {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status-badge-pending {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.status-badge-setup {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* ════ User Count Pill & Expandable Sub-list ════════════════ */
+
+.user-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: var(--accent-light);
+  color: var(--accent);
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease;
+}
+
+.user-count-pill:hover {
+  background: var(--green-200);
+}
+
+.user-count-pill.active {
+  background: var(--accent);
+  color: white;
+}
+
+.user-sub-panel {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.user-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+}
+
+.user-grid-header {
+  font-weight: 600;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.user-grid-cell {
+  padding: var(--space-1) 0;
+  color: var(--fg);
+}
+
+/* ════ Actions Column ════════════════════════════════════════ */
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.action-icon-btn:hover {
+  background: var(--surface-alt);
+  color: var(--fg);
+}
+
+.action-icon-btn.add-user:hover {
+  color: var(--accent);
+  background: var(--accent-light);
+}
+
+.action-icon-btn.edit:hover {
+  color: var(--info);
+  background: var(--info-bg);
+}
+
+/* ════ Group Spacer / Section Label ══════════════════════════ */
+
+.tree-group-spacer td {
+  padding-top: var(--space-6) !important;
+  padding-bottom: var(--space-2) !important;
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+.tree-group-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--accent);
+}
+
+/* ════ Legend ════════════════════════════════════════════════ */
+
+.tree-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-size: 0.75rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.tree-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tree-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.tree-legend-dot.root { background: var(--accent); }
+.tree-legend-dot.child { background: var(--surface); border: 1.5px solid var(--border-strong); }
+.tree-legend-dot.grandchild { background: var(--surface); border: 1.5px solid var(--border-strong); width: 6px; height: 6px; }
+
+/* ════ Modal / Dialog ════════════════════════════════════════ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalSlideUp 0.2s ease;
+}
+
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fg-strong);
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0;
+  font-size: 1.125rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modal-close:hover {
+  background: var(--surface-alt);
+  color: var(--fg);
+}
+
+.modal-body {
+  padding: var(--space-6);
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+/* ════ Form Rows ═════════════════════════════════════════════ */
+
+.form-row {
+  margin-bottom: var(--space-4);
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+/* ════ Select helper ═════════════════════════════════════════ */
+
+.select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  padding-right: var(--space-8);
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* ════ Loading state ═════════════════════════════════════════ */
+
+.tree-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.tree-empty {
+  text-align: center;
+  padding: var(--space-16);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* ════ Responsive ════════════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  .tree-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tree-search {
+    max-width: 100%;
+  }
+
+  .user-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tree-summary {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+}

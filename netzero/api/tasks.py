@@ -104,7 +104,7 @@ def process_upload_background(file_url: str, data_upload_name: str) -> None:
         frappe.db.commit()
 
 
-def process_ef_upload_background(file_url: str, default_year: str | None = None, replace_year: bool = False) -> None:
+def process_ef_upload_background(file_url: str, default_year: str | None = None, replace_year: bool = False, dataset: str | None = None) -> None:
     """Parse and store emission factors from a GHG Excel file in the background.
 
     Runs as an RQ job so large uploads (7000+ rows) don't block the HTTP response.
@@ -120,8 +120,19 @@ def process_ef_upload_background(file_url: str, default_year: str | None = None,
         file_url: URL of the uploaded file.
         default_year: Override the auto-detected year (optional).
         replace_year: If True, purge all factors for the year before inserting.
+        dataset: Dataset name to assign to all factors (optional).
     """
     from netzero.api.emission_factors import parse_emission_factors_xlsx
+
+    if dataset:
+        from netzero.services.factor_service import FactorService
+        FactorService.import_factors(
+            file_path=frappe.get_doc("File", {"file_url": file_url}).get_full_path(),
+            dataset=dataset,
+            default_year=default_year,
+            replace_year=replace_year,
+        )
+        return
 
     file_doc = frappe.get_doc("File", {"file_url": file_url})
     file_path = file_doc.get_full_path()

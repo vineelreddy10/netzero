@@ -153,3 +153,93 @@
   cursor: pointer;
   white-space: nowrap;
 }
+
+/* ── Dataset Section ─────────────────────────────────────── */
+
+.dataset-table td {
+  vertical-align: middle;
+  padding: var(--space-3) var(--space-4);
+}
+
+.dataset-name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dataset-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.actions-cell {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.view-factors-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.view-factors-link:hover {
+  text-decoration: underline;
+}
+
+.view-factors-link svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s ease;
+}
+
+.view-factors-link:hover svg {
+  transform: translateX(2px);
+}
+
+.factor-count-tag {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.dataset-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dataset-card-header:hover {
+  color: var(--accent);
+}
+
+.dataset-collapse-icon {
+  transition: transform 0.2s ease;
+}
+
+.dataset-collapse-icon.open {
+  transform: rotate(90deg);
+}
+
+@media (max-width: 767px) {
+  .dataset-table th:nth-child(3),
+  .dataset-table td:nth-child(3) {
+    display: none;
+  }
+}

@@ -124,3 +124,30 @@ export interface EmissionFactorDeleteResponse {
   deleted_count?: number
   message?: string
 }
+
+export interface EmissionFactorDataset {
+  dataset: string
+  year: string
+  factor_count: number
+  active_count: number
+  last_imported: string | null
+  status: 'Active' | 'Inactive' | 'Archived'
+}
+
+export interface DatasetListResponse {
+  datasets: EmissionFactorDataset[]
+}
+
+export interface DatasetUploadResponse {
+  status: string
+  job_id?: string
+  dataset?: string
+  message?: string
+}
+
+export interface DatasetActivateResponse {
+  status: string
+  dataset: string
+  year: string
+  active_count: number
+}

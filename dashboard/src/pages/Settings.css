@@ -1,0 +1,127 @@
+/* ── Settings page ──────────────────────────────────────────── */
+
+.settings-grid {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 800px;
+}
+
+/* ── Form layout ──────────────────────────────────────────── */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+@media (max-width: 767px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-help {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ── Checkbox row ─────────────────────────────────────────── */
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checkbox-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+/* ── Company profile fields display ───────────────────────── */
+
+.company-fields {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 767px) {
+  .company-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-display {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field-display-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.field-display-value {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--fg-strong);
+}
+
+/* ── Settings actions bar ─────────────────────────────────── */
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-4);
+}
+
+.save-message {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-right: auto;
+}
+
+.save-message.success {
+  color: var(--success);
+}
+
+.save-message.error {
+  color: var(--danger);
+}
+
+/* ── Textarea ─────────────────────────────────────────────── */
+
+textarea.input {
+  min-height: 80px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}

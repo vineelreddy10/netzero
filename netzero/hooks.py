@@ -126,46 +126,43 @@ app_include_js = "/assets/netzero/dashboard/assets/index.js"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+permission_query_conditions = {
+	"Data Upload": "netzero.services.tenant_service.scope_query_data_upload",
+	"Company Emission Factor Override": "netzero.services.tenant_service.scope_query_override",
+	"ImpersonationLog": "netzero.services.tenant_service.scope_query_impersonation_log",
+}
+
+has_permission = {
+	"Data Upload": "netzero.services.tenant_service.has_permission_data_upload",
+	"Company Emission Factor Override": "netzero.services.tenant_service.has_permission_override",
+	"ImpersonationLog": "netzero.services.tenant_service.has_permission_impersonation_log",
+}
 
 # Document Events
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Company": {
+		"validate": "netzero.hooks_company.validate_company_status",
+		"on_update": "netzero.hooks_company.on_company_update",
+	},
+	"Data Upload": {
+		"validate": "netzero.hooks_upload.validate_upload",
+	},
+	"Company Emission Factor Override": {
+		"validate": "netzero.hooks_override.validate_override",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"netzero.tasks.all"
-# 	],
-# 	"daily": [
-# 		"netzero.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"netzero.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"netzero.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"netzero.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"netzero.hooks_scheduler.daily_cleanup",
+	],
+}
 
 # Testing
 # -------
@@ -205,7 +202,7 @@ app_include_js = "/assets/netzero/dashboard/assets/index.js"
 
 # Request Events
 # ----------------
-# before_request = ["netzero.utils.before_request"]
+before_request = ["netzero.hooks_before_request.set_company_context"]
 # after_request = ["netzero.utils.after_request"]
 
 # Job Events
@@ -261,3 +258,8 @@ require_type_annotated_api_methods = True
 
 
 website_route_rules = [{'from_route': '/dashboard/<path:app_path>', 'to_route': 'dashboard'},]
+
+fixtures = [
+    {"dt": "Role", "filters": [["name", "in", ["NetZero Superadmin", "Company Admin", "Company User", "Viewer"]]]},
+    {"dt": "Custom Field", "filters": [["dt", "in", ["Company", "Emission Factor", "Data Upload"]]]},
+]
