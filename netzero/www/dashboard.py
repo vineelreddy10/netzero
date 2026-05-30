@@ -5,10 +5,21 @@ no_cache = 1
 
 
 def get_context():
+	if frappe.session.user == "Guest":
+		frappe.redirect_to_login()
+
 	csrf_token = frappe.sessions.get_csrf_token()
+
+	user_info = frappe._dict(
+		user=frappe.session.user,
+		full_name=frappe.utils.get_fullname(),
+		user_image=frappe.db.get_value("User", frappe.session.user, "user_image") or "",
+	)
+
 	context = frappe._dict()
 	context.boot = get_boot()
 	context.boot.csrf_token = csrf_token
+	context.user_info = frappe.as_json(user_info)
 	return context
 
 

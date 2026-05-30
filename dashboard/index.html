@@ -10,7 +10,7 @@
     <div id="root"></div>
 		<script>
 			window.csrf_token = '{{ frappe.session.csrf_token }}';
-			// TODO: load boot data here (context file is created in `www` directory)
+			window.user_info = {{ user_info }};
 		</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

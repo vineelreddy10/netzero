@@ -5,14 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/assets/netzero/dashboard/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>dashboard</title>
-    <script type="module" crossorigin src="/assets/netzero/dashboard/assets/index-BOpvadB4.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/netzero/dashboard/assets/index-BDMb1ytF.css">
+    <script type="module" crossorigin src="/assets/netzero/dashboard/assets/index-BjraTKNK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/netzero/dashboard/assets/index-k1wsMt5m.css">
   </head>
   <body>
     <div id="root"></div>
 		<script>
 			window.csrf_token = '{{ frappe.session.csrf_token }}';
-			// TODO: load boot data here (context file is created in `www` directory)
+			window.user_info = {{ user_info }};
 		</script>
   </body>
 </html>

@@ -109,6 +109,41 @@ export interface EmissionFactorListResponse {
   available_years: string[]
 }
 
+export interface Company {
+  name: string
+  company_name: string
+  industry: string | null
+  parent_company: string | null
+  is_group: number
+  tenant_enabled: number
+  company_status: 'Draft' | 'Active' | 'Suspended' | 'Archived'
+  default_factor_dataset: string | null
+  default_reporting_year: string | null
+  override_enabled: number
+  allow_impersonation: number
+  company_logo?: string | null
+  date_of_incorporation?: string | null
+  email?: string | null
+  phone_no?: string | null
+  website?: string | null
+}
+
+export interface CompanyUser {
+  name: string
+  full_name: string
+  email: string
+  user_image: string | null
+  enabled: number
+}
+
+export interface CompanyListResponse {
+  companies: Company[]
+}
+
+export interface CompanyUserResponse {
+  users: CompanyUser[]
+}
+
 export interface EmissionFactorUploadResponse {
   status: string
   total?: number

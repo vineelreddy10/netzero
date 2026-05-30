@@ -126,13 +126,13 @@ app_include_js = "/assets/netzero/dashboard/assets/index.js"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+permission_query_conditions = {
+    "Company": "netzero.permissions.company_query_conditions",
+}
+
+has_permission = {
+    "Company": "netzero.permissions.company_has_permission",
+}
 
 # Document Events
 # ---------------
@@ -261,3 +261,10 @@ require_type_annotated_api_methods = True
 
 
 website_route_rules = [{'from_route': '/dashboard/<path:app_path>', 'to_route': 'dashboard'},]
+
+# Fixtures
+fixtures = [
+    {"dt": "Custom Field", "filters": [["dt", "in", ["Company"]]]},
+    {"dt": "Role", "filters": [["name", "in", ["NetZero Superadmin", "Company Admin", "Company User", "Viewer"]]]},
+    {"dt": "Custom DocPerm", "filters": [["parent", "in", ["Company"]]]},
+]

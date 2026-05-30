@@ -1,0 +1,412 @@
+/* ── Permissions Management Page ──────────────────────────── */
+
+.permissions-page {
+  padding: var(--space-6);
+  max-width: 1200px;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────── */
+
+.permissions-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.permissions-toolbar .search-wrapper {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.permissions-toolbar .search-wrapper .search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.permissions-toolbar .search-wrapper .input {
+  padding-left: 32px;
+}
+
+.permissions-toolbar-spacer {
+  flex: 1;
+}
+
+/* ── Table ───────────────────────────────────────────────── */
+
+.permissions-table {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.permissions-table .th-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(160px, 1fr) 160px 160px 100px 90px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.permissions-table .th-row > div {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+}
+
+.permissions-table .th-row .th-actions {
+  justify-content: center;
+}
+
+.permissions-table .tree-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(160px, 1fr) 160px 160px 100px 90px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  font-size: 0.875rem;
+}
+
+.permissions-table .tree-row:last-child {
+  border-bottom: none;
+}
+
+.permissions-table .tree-row:hover {
+  background: var(--accent-light);
+}
+
+.permissions-table .tree-row > div {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+}
+
+.permissions-table .tree-row .cell-actions {
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Multi-company display */
+.cell-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.company-badge {
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  display: inline-block;
+}
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Multi-Select Component */
+.multi-select {
+  position: relative;
+  width: 100%;
+}
+.multi-select-trigger {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: text;
+  transition: border-color 0.15s;
+}
+.multi-select-trigger:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+.multi-select-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+  align-items: center;
+}
+.multi-select-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.multi-select-tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: transparent;
+  color: var(--accent-text);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  border-radius: 50%;
+}
+.multi-select-tag-remove:hover {
+  background: rgba(0,0,0,0.1);
+}
+.multi-select-search {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--fg);
+  min-width: 60px;
+  flex: 1;
+  padding: 2px 0;
+}
+.multi-select-arrow {
+  font-size: 8px;
+  color: var(--muted);
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+.multi-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+}
+.multi-select-option {
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.multi-select-option:hover {
+  background: var(--accent-light);
+}
+.multi-select-empty {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ── User cell with avatar ───────────────────────────────── */
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-email {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* ── Role select inline ──────────────────────────────────── */
+
+.role-select {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--fg);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s;
+  min-width: 140px;
+}
+
+.role-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+/* ── Company cells (multi-select badges) ─────────────────── */
+
+.cell-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.company-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-light);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.company-badge:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.cell-companies .muted {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+/* ── Checkbox list for multi-select companies ───────────── */
+
+.company-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  background: var(--surface);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: var(--fg);
+  padding: 2px 0;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ── Action buttons ──────────────────────────────────────── */
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-icon:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--fg);
+}
+
+.btn-icon.btn-icon-danger:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ── Stats cards ─────────────────────────────────────────── */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s;
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card .stat-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--fg-strong);
+  line-height: 1.2;
+  margin-bottom: var(--space-1);
+}
+
+.stat-card .stat-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Modal overrides ─────────────────────────────────────── */
+
+.permissions-modal .modal {
+  max-width: 480px;
+}
+
+.permissions-modal .input-group select {
+  appearance: auto;
+}

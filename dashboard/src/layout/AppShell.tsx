@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import UserMenu from '../components/UserMenu'
 import './AppShell.css'
 
 export default function AppShell() {
@@ -20,6 +21,9 @@ export default function AppShell() {
           <NavLink to="/data" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
             Data Management
           </NavLink>
+          <NavLink to="/permissions" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
+            Permissions
+          </NavLink>
           <NavLink to="/emission-factors" className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}>
             Emission Factors
           </NavLink>
@@ -39,7 +43,7 @@ export default function AppShell() {
           <div className="header-breadcrumb">CarbonSight / Data Management</div>
         </div>
         <div className="header-right">
-          <div className="header-avatar">AM</div>
+          <UserMenu />
         </div>
       </header>
       <main className="app-main">
